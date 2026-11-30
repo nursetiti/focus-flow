@@ -1,67 +1,46 @@
 import { FiPlus } from 'react-icons/fi'
-import CourseCard from './CourseCard'
-import coursesData from './coursesData.js'
-import AddCourse from './AddCourse.jsx'
 import { useState } from 'react'
-import "./styles.css"
+import CourseCard from './CourseCard'
+import AddCourse from './AddCourse.jsx'
+import coursesData from './coursesData.js'
+import './styles.css'
 
-const courseColors = {
-  purple: {
-    color: "#5046E5",
-    soft: "#EEEDFF",
-    ink: "#5046E5",
-  },
-  aqua: {
-    color: "#0F9D8A",
-    soft: "#E0F7F4",
-    ink: "#0F766E",
-  },
-  orange: {
-    color: "#D97706",
-    soft: "#FEF3C7",
-    ink: "#92400E",
-  },
-  blue: {
-    color: "#2563EB",
-    soft: "#DBEAFE",
-    ink: "#1D4ED8",
-  },
-};
 export default function Courses() {
   const [currentCourses, setCurrentCourses] = useState(coursesData)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const hoursDone = coursesData.reduce((sum, c) => sum + c.hoursDone, 0)
-  const weeklyGoal = 18
 
+  // Derived from state, so they update when a course is added
+  const hoursDone = currentCourses.reduce((sum, c) => sum + c.hoursDone, 0)
+  const weeklyGoal = currentCourses.reduce((sum, c) => sum + c.hoursGoal, 0)
+  const count = currentCourses.length
 
   function openModal() {
-  setIsModalOpen(true)
+    setIsModalOpen(true)
   }
+
   function closeModal() {
     setIsModalOpen(false)
   }
 
-  
-function addCourseHandler(formData) {
-  const newCourse = Object.fromEntries(formData);
+  function addCourseHandler(formData) {
+    const values = Object.fromEntries(formData)
 
-  const selectedColors = courseColors[newCourse.colorName];
+    const course = {
+      id: crypto.randomUUID(),
+      name: values.courseName.trim(),
+      code: values.courseCode.trim().toUpperCase(),
+      hoursGoal: Number(values.studyGoals),
+      hoursDone: 0,
+      topicsTotal: Number(values.topicsNo),
+      topicsDone: 0,
+      next: '',
+      notes: values.notes.trim(),
+      colorName: values.colorName,
+    }
 
-  const course = {
-    id: Date.now(),
-    name: newCourse.courseName,
-    code: newCourse.courseCode,
-    hoursGoal: Number(newCourse.studyGoals),
-    hoursDone: 0,
-    topicsTotal: Number(newCourse.topicsNo),
-    topicsDone: 0,
-    ...selectedColors,
-  };
-
-  setCurrentCourses((prev) => [...prev, course]);
-  closeModal();
-}
-
+    setCurrentCourses((prev) => [...prev, course])
+    closeModal()
+  }
 
   return (
     <section className="course-section">
@@ -69,7 +48,7 @@ function addCourseHandler(formData) {
         <div>
           <h1 className="course-title">Courses</h1>
           <p className="course-subtitle">
-            {coursesData.length} courses this semester · {hoursDone} of {weeklyGoal} hours studied this week
+            {count} {count === 1 ? 'course' : 'courses'} this semester · {hoursDone} of {weeklyGoal} hours studied this week
           </p>
         </div>
         <button type="button" className="add-btn" onClick={openModal}>
@@ -77,16 +56,20 @@ function addCourseHandler(formData) {
         </button>
       </div>
 
-      <div className="course-grid" >
-        {currentCourses.map(course => (
+      <div className="course-grid">
+        {currentCourses.map((course) => (
           <CourseCard key={course.id} {...course} />
         ))}
-        <div className="empty-course" onClick={openModal}>
-        <h2 className='add-course-empty'>+</h2>
-        <p>Add course</p>
+
+        <button type="button" className="empty-course" onClick={openModal}>
+          <span className="add-course-empty" aria-hidden="true">+</span>
+          <span>Add course</span>
+        </button>
       </div>
-      </div>
-      {isModalOpen && <AddCourse addCourseHandler={addCourseHandler} onClose={closeModal}/>}
+
+      {isModalOpen && (
+        <AddCourse addCourseHandler={addCourseHandler} onClose={closeModal} />
+      )}
     </section>
   )
 }

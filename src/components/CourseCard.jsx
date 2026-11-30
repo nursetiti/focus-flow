@@ -1,12 +1,14 @@
 import '../components/styles.css'
 import { FiEdit2, FiTrash2 } from 'react-icons/fi'
+import courseColors from '../utils/colors'
 
 export default function CourseCard({
   code, name, hoursDone, hoursGoal, topicsDone, topicsTotal, next,
-  color, soft, ink, onEdit, onDelete,}) {
-  const pct = Math.min(100, (hoursDone / hoursGoal) * 100)
-  console.log(name, color);
- 
+  colorName, onEdit, onDelete,
+}) {
+  const { color, soft, ink } = courseColors[colorName] ?? courseColors.purple
+  const pct = hoursGoal > 0 ? Math.min(100, (hoursDone / hoursGoal) * 100) : 0
+
   return (
     <div
       className="course-card"
@@ -15,10 +17,10 @@ export default function CourseCard({
       <div className="card-header">
         <p className="card-code">{code}</p>
         <div className="card-actions">
-          <button className="icon-btn" aria-label={`Edit ${name}`} onClick={onEdit}>
+          <button type="button" className="icon-btn" aria-label={`Edit ${name}`} onClick={onEdit}>
             <FiEdit2 size={18} />
           </button>
-          <button className="icon-btn" aria-label={`Delete ${name}`} onClick={onDelete}>
+          <button type="button" className="icon-btn" aria-label={`Delete ${name}`} onClick={onDelete}>
             <FiTrash2 size={18} />
           </button>
         </div>
@@ -36,7 +38,7 @@ export default function CourseCard({
         </div>
       </div>
 
-      <p className="card-footer">Next up: {next}</p>
+      <p className="card-footer">Next up: {next || 'Add your first topic'}</p>
     </div>
   )
 }
